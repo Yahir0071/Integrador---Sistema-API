@@ -16,10 +16,10 @@ Copia `.env.example` a `.env` (o pásalas como variables en Docker):
 
 | Variable | Descripción | Ejemplo |
 | :--- | :--- | :--- |
-| `DB_URL` | URL JDBC de PostgreSQL | `jdbc:postgresql://127.0.0.1:5432/sgcivorp_test` |
-| `DB_USERNAME` | Usuario de PostgreSQL | `postgres` |
-| `DB_PASSWORD` | Contraseña de PostgreSQL | `tu_password` |
-| `JWT_SECRET` | Clave Base64 de 32+ bytes (`openssl rand -base64 48`) | `...` |
+| `DB_URL` | URL JDBC de PostgreSQL | `jdbc:postgresql://<HOST>:5432/<BASE_DE_DATOS>` |
+| `DB_USERNAME` | Usuario de PostgreSQL | `<USUARIO_DB>` |
+| `DB_PASSWORD` | Contraseña de PostgreSQL | `<PASSWORD_DB>` |
+| `JWT_SECRET` | Clave Base64 de 32+ bytes (`openssl rand -base64 48`) | `<CLAVE_BASE64>` |
 | `ALLOWED_ORIGINS` | Orígenes CORS permitidos (separados por coma) | `http://127.0.0.1:4200,http://127.0.0.1:5174` |
 | `TIENDA_DEMO` | Modo demostración para pedidos web (`true`/`false`) | `true` |
 
@@ -27,8 +27,21 @@ Copia `.env.example` a `.env` (o pásalas como variables en Docker):
 
 ## Ejecución local (desarrollo)
 
+Configura tu archivo `.env` local (ignorado por Git) a partir de `.env.example` y ejecuta:
+
 ```powershell
-.\mvnw.cmd spring-boot:run "-Dspring-boot.run.arguments=--spring.datasource.url=jdbc:postgresql://127.0.0.1:5432/sgcivorp_test --spring.datasource.username=postgres --spring.datasource.password=1234 --app.security.allowed-origins=http://localhost:4200,http://127.0.0.1:4200,http://localhost:5174,http://127.0.0.1:5174"
+.\mvnw.cmd spring-boot:run
+```
+
+O pasando las variables por entorno antes de arrancar:
+
+```powershell
+$env:DB_URL="jdbc:postgresql://127.0.0.1:5432/<BASE_DE_DATOS>"
+$env:DB_USERNAME="<USUARIO_DB>"
+$env:DB_PASSWORD="<PASSWORD_DB>"
+$env:JWT_SECRET="<CLAVE_BASE64>"
+$env:ALLOWED_ORIGINS="http://localhost:4200,http://127.0.0.1:4200,http://localhost:5174,http://127.0.0.1:5174"
+.\mvnw.cmd spring-boot:run
 ```
 
 Puerto por defecto: `http://127.0.0.1:8080`  
