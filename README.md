@@ -49,22 +49,69 @@ Documentación Swagger/OpenAPI (requiere rol `ADMINISTRADOR` autenticado): `/swa
 
 ---
 
-## Despliegue con Docker (en red compartida con los frontends)
+## Despliegue completo con Docker Compose (API + E-Commerce + AdminWeb)
 
-Tanto `Grupo06-Ecommerce` como `Grupo06-AdminWeb` apuntan internamente a **`http://backend:8080`**, por lo que en Docker Compose / red Docker se recomienda nombrar el servicio/contenedor como **`backend`**:
+Para levantar los 3 servicios juntos en un servidor:
 
-```bash
-docker network create nova-net
+1. Clona los 3 repositorios dentro de una misma carpeta:
+   ```bash
+   git clone https://github.com/Yahir0071/Integrador---Sistema-API.git
+   git clone https://github.com/Yahir0071/Integrador---Sistema-Frontend-ECommerce.git
+   git clone https://github.com/Yahir0071/Integrador---Sistema-Frontend-AdminWeb.git
+   ```
 
-docker build -t comercial-nova-api .
-docker run -d --name backend --network nova-net -p 8080:8080 \
-  -e DB_URL="jdbc:postgresql://..." \
-  -e DB_USERNAME="..." \
-  -e DB_PASSWORD="..." \
-  -e JWT_SECRET="..." \
-  -e ALLOWED_ORIGINS="http://localhost:4200,http://localhost:8081" \
-  comercial-nova-api
-```
+2. Crea un archivo `.env` en esa carpeta padre (junto a `docker-compose.yml`):
+   ```env
+   DB_URL=jdbc:postgresql://<HOST_DB>:5432/<NOMBRE_DB>?sslmode=require
+   DB_USERNAME=<USUARIO_DB>
+   DB_PASSWORD=<PASSWORD_DB>
+   JWT_SECRET=<GENERAR_CON_openssl_rand_-base64_48>
+   ALLOWED_ORIGINS=http://<IP_O_DOMINIO>:4200,http://<IP_O_DOMINIO>:8081
+   TIENDA_DEMO=false
+   ```
+
+3. Crea `docker-compose.yml` en esa misma carpeta padre:
+   ```yaml
+   services:
+     backend:
+       build: ./Integrador---Sistema-API
+       container_name: comercial-nova-api
+       restart: unless-stopped
+       ports:
+         - "8080:8080"
+       environment:
+         DB_URL: ${DB_URL}
+         DB_USERNAME: ${DB_USERNAME}
+         DB_PASSWORD: ${DB_PASSWORD}
+         JWT_SECRET: ${JWT_SECRET}
+         ALLOWED_ORIGINS: ${ALLOWED_ORIGINS}
+         TIENDA_DEMO: ${TIENDA_DEMO:-false}
+
+     ecommerce:
+       build: ./Integrador---Sistema-Frontend-ECommerce
+       container_name: comercial-nova-ecommerce
+       restart: unless-stopped
+       depends_on:
+         - backend
+       ports:
+         - "4200:4200"
+       environment:
+         API_TARGET: http://backend:8080
+
+     adminweb:
+       build: ./Integrador---Sistema-Frontend-AdminWeb
+       container_name: comercial-nova-adminweb
+       restart: unless-stopped
+       depends_on:
+         - backend
+       ports:
+         - "8081:80"
+   ```
+
+4. Si la base de datos es nueva, ejecuta los scripts de `Integrador---Sistema-API/database/` y asegúrate de tener al menos un usuario `ADMINISTRADOR` en `public.empleados`. Luego levanta todo:
+   ```bash
+   docker compose up -d --build
+   ```
 
 ---
 
